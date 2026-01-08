@@ -100,6 +100,9 @@ def main():
         for i in range(length):
             cat_memory[items[i]] = 0.0
     cat_memory = merge_dict_file(cat_memory, file_cat_memory)
+    for i in range(length):
+        if items[i] not in cat_memory.keys():
+            cat_memory[items[i]] = 0.0
     print("!!!!! 识别物品大挑战开始!!!!!")
     print()
     print("  猫  ")
