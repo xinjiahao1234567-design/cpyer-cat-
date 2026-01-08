@@ -75,7 +75,7 @@ def main():
     # 后续再从文件读取了
     get_items = input("输入新增需要猫咪识别的物品(例如:萝卜,纸巾)\n物品要用“,”分割开: ").strip()
     if get_items:
-        get_items = get_items.replace(" ，", ",")
+        get_items = get_items.replace(" ，", ",").replace("，", ",")
         get_items_list = [x.strip() for x in get_items.split(",") if x.strip()]
     else:
         get_items_list = []
