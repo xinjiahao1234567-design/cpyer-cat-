@@ -26,7 +26,7 @@ def merge_dict_file(new_dict, file_path):  # new_dict 是 dict, file_path 是 st
         with open(file_path, "r", encoding="utf-8") as f:
             file_dict = json.load(f)
             if not isinstance(file_dict, dict):
-                raise ValueError(f"你的文件{file_path}里面不是list，球球了不要改文件好吗，直接删")
+                raise ValueError(f"你的文件{file_path}里面不是dict，球球了不要改文件好吗，直接删")
     except json.JSONDecodeError:
         print(f"建议删除你的{file_path}文件,文件是空的,你小子想偷偷删除内容不删文件让程序崩溃是吧")
         exit(1)
@@ -34,20 +34,20 @@ def merge_dict_file(new_dict, file_path):  # new_dict 是 dict, file_path 是 st
     # 如果有新给的物品,加入file的dict,然后进行更新,如果新输入的没有旧物品,则删除
     # (tm逻辑有点蠢,这不等于直接覆盖)
     # 由于刚才太蠢了,我们只增加物品,不减少,注释掉删除的代码了
-    update = False
-    for k, v in new_dict.items():
-        if k not in file_path:
-            file_dict[k] = v
-            update = True
-
-    # for k in file_dict.keys():
-    #     if k not in new_dict:
-    #         del new_dict[k]
+    # update = False
+    # for k, v in new_dict.items():
+    #     if k not in file_path:
+    #         file_dict[k] = v
     #         update = True
-
-    if update:
-        with open(file_path, "w", encoding="utf-8") as f:
-            json.dump(file_dict, f, ensure_ascii=False, indent=2)
+    #
+    # # for k in file_dict.keys():
+    # #     if k not in new_dict:
+    # #         del new_dict[k]
+    # #         update = True
+    #
+    # if update:
+    #     with open(file_path, "w", encoding="utf-8") as f:
+    #         json.dump(file_dict, f, ensure_ascii=False, indent=2)
     # file_dict: dict
     return file_dict
 
@@ -73,18 +73,26 @@ def main():
     file_items = "file_items.txt"
 
     # 后续再从文件读取了
-    get_items = input("输入新增需要猫咪识别的物品(例如:萝卜,纸巾)\n物品要用“,”分割开: ").strip()
-    if get_items:
-        get_items = get_items.replace(" ，", ",").replace("，", ",")
-        get_items_list = [x.strip() for x in get_items.split(",") if x.strip()]
-    else:
-        get_items_list = []
+    while True:
+        get_items = input("输入新增需要猫咪识别的物品(例如:萝卜,纸巾)\n物品要用“,”分割开: ").strip()
+        if get_items:
+            get_items = get_items.replace(" ，", ",").replace("，", ",")
+            get_items_list = [x.strip() for x in get_items.split(",") if x.strip()]
+        else:
+            get_items_list = []
+        if len(get_items_list) >= 2:
+            break
+        else:
+            print()
+            print("输入的数量太少了，猫猫无需分辨，不要看不起猫猫")
+            print()
+            continue
 
     # 初始化物品
     default_items = ["萝卜", "纸巾", "米老鼠"]
     items = file_get_items(default_items, file_items)
     items = list(dict.fromkeys(items + get_items_list))
-    length = len(items)
+    length = len(get_items_list)
 
     # 冻干数量 懒得设置输入了,等后续摸鱼再优化
     food = 3
@@ -101,19 +109,19 @@ def main():
             cat_memory[items[i]] = 0.0
     cat_memory = merge_dict_file(cat_memory, file_cat_memory)
     for i in range(length):
-        if items[i] not in cat_memory.keys():
-            cat_memory[items[i]] = 0.0
+        if get_items_list[i] not in cat_memory.keys():
+            cat_memory[get_items_list[i]] = 0.0
     print("!!!!! 识别物品大挑战开始!!!!!")
     print()
     print("  猫  ")
     print(" 左爪   右爪 ")
     print()
-    print(" ".join(items))
+    print(" ".join(get_items_list))
 
     while True:
         str_input = input("口令: ")
         try_times = length
-        if str_input not in items:
+        if str_input not in get_items_list:
             print("输入的口令不对,感觉你智商不如边牧")
             continue
 
@@ -127,19 +135,19 @@ def main():
             cat_learn_try = random.random()
             if cat_learn_try <= cat_memory[str_input]:
                 cat_right(str_input)
-                if cat_memory[items[cat_get]] <= 0.5:
-                    cat_memory[items[cat_get]] += learning_rate
+                if cat_memory[get_items_list[cat_get]] <= 0.5:
+                    cat_memory[get_items_list[cat_get]] += learning_rate
                 food -= 1
                 break
 
-            if items[cat_get] != str_input:
-                cat_get_item(items[cat_get])
+            if get_items_list[cat_get] != str_input:
+                cat_get_item(get_items_list[cat_get])
                 cat_get = random.randrange(length)
                 try_times -= 1
                 continue
             else:
-                if cat_memory[items[cat_get]] <= 0.5:
-                    cat_memory[items[cat_get]] += learning_rate
+                if cat_memory[get_items_list[cat_get]] <= 0.5:
+                    cat_memory[get_items_list[cat_get]] += learning_rate
                 cat_right(str_input)
                 food -= 1
                 break
